@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.eqsportsapp.boxingtimer",
+      "sha256_cert_fingerprints": [
+        "22:4B:19:0C:24:47:51:38:3B:5D:35:40:2D:E2:3E:F5:57:9E:1F:72:22:39:97:AF:30:56:18:0E:8A:4A:A8:B9",
+        "03:7A:32:EA:0A:97:FC:FA:E0:9A:09:33:81:2A:65:B5:29:D4:A4:DF:8D:11:7F:BF:1A:62:E9:5E:10:3C:B3:B6"
+      ]
+    }
+  }
+]

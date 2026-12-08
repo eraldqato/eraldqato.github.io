@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boxing Timer</title>
+<meta name="description" content="Round and interval timer for boxing, MMA, Muay Thai, HIIT and Tabata.">
+<meta property="og:title" content="Boxing Timer">
+<meta property="og:description" content="Round and interval timer for boxing, MMA, Muay Thai, HIIT and Tabata.">
+<meta property="og:image" content="https://eraldqato.github.io/boxing-timer/icon.png">
+<link rel="icon" href="icon.png">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #14161A; color: #F2F3F5;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.45;
+  }
+  main { width: 100%; max-width: 26rem; padding: 2rem 1.25rem 3rem; text-align: center; }
+  .icon { width: 84px; height: 84px; border-radius: 20px; }
+  .app { margin: .75rem 0 0; font-size: 1rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #A8AFBA; }
+  .card { margin: 1.5rem 0; padding: 1.5rem 1.25rem; background: #1F232B; border-radius: 14px; }
+  h1 { margin: 0; font-size: 1.9rem; line-height: 1.15; overflow-wrap: anywhere; }
+  .summary { margin: .5rem 0 0; font-size: 1.15rem; color: #A8AFBA; }
+  .total { margin: .9rem 0 0; font-size: 2.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .total small { display: block; font-size: .85rem; font-weight: 500; color: #A8AFBA; }
+  .lead { margin: 1.25rem 0; font-size: 1.1rem; }
+  a.button {
+    display: block; margin: .75rem 0 0; padding: 1rem 1.5rem; border-radius: 999px;
+    font-size: 1.1rem; font-weight: 600; text-decoration: none;
+  }
+  a.primary { background: #D92B20; color: #fff; }
+  a.secondary { border: 2px solid #F2F3F5; color: #F2F3F5; }
+  a.button:focus-visible { outline: 3px solid #FFD23F; outline-offset: 3px; }
+  .note { margin: 1.25rem 0 0; font-size: .95rem; color: #A8AFBA; }
+  footer { margin-top: 2.5rem; font-size: .85rem; }
+  footer a { color: #A8AFBA; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icon.png" alt="">
+  <p class="app">Boxing Timer</p>
+
+  <section id="timer" class="card" hidden>
+    <h1 id="name"></h1>
+    <p class="summary" id="summary"></p>
+    <p class="total"><span id="total"></span><small id="totalLabel"></small></p>
+  </section>
+
+  <p class="lead" id="lead"></p>
+
+  <a class="button primary" id="open" hidden></a>
+  <a class="button secondary" id="store" href="https://play.google.com/store/apps/details?id=com.eqsportsapp.boxingtimer"></a>
+  <p class="note" id="note"></p>
+
+  <footer><a id="privacy" href="https://eraldqato.github.io/boxing-timer-privacy/">Privacy policy</a></footer>
+</main>
+<script>
+(function () {
+  'use strict';
+  var PACKAGE = 'com.eqsportsapp.boxingtimer';
+  var STORE = 'https://play.google.com/store/apps/details?id=' + PACKAGE;
+
+  var TEXT = {
+    en: { rest: 'rest', total: 'total time', timer: 'Timer', open: 'Open in Boxing Timer', store: 'Get it on Google Play',
+          shared: 'Someone shared this timer with you.', about: 'Round and interval timer for boxing, MMA, Muay Thai, HIIT and Tabata.',
+          hint: 'No app yet? Install it, then open this link again: the timer will be ready to save.',
+          android: 'Boxing Timer is available for Android. Open this link on your Android phone.', privacy: 'Privacy policy' },
+    it: { rest: 'riposo', total: 'durata totale', timer: 'Timer', open: 'Apri in Boxing Timer', store: 'Scarica da Google Play',
+          shared: 'Qualcuno ha condiviso questo timer con te.', about: 'Timer a round e intervalli per boxe, MMA, Muay Thai, HIIT e Tabata.',
+          hint: 'Non hai ancora l’app? Installala e poi riapri questo link: il timer sarà pronto da salvare.',
+          android: 'Boxing Timer è disponibile per Android. Apri questo link dal tuo telefono Android.', privacy: 'Informativa sulla privacy' },
+    es: { rest: 'descanso', total: 'duración total', timer: 'Temporizador', open: 'Abrir en Boxing Timer', store: 'Descargar en Google Play',
+          shared: 'Alguien ha compartido este temporizador contigo.', about: 'Temporizador de rounds e intervalos para boxeo, MMA, Muay Thai, HIIT y Tabata.',
+          hint: '¿Aún no tienes la app? Instálala y vuelve a abrir este enlace: el temporizador estará listo para guardar.',
+          android: 'Boxing Timer está disponible para Android. Abre este enlace en tu teléfono Android.', privacy: 'Política de privacidad' },
+    pt: { rest: 'descanso', total: 'duração total', timer: 'Timer', open: 'Abrir no Boxing Timer', store: 'Baixar no Google Play',
+          shared: 'Alguém compartilhou este timer com você.', about: 'Timer de rounds e intervalos para boxe, MMA, Muay Thai, HIIT e Tabata.',
+          hint: 'Ainda não tem o app? Instale e abra este link de novo: o timer estará pronto para salvar.',
+          android: 'O Boxing Timer está disponível para Android. Abra este link no seu celular Android.', privacy: 'Política de privacidade' },
+    fr: { rest: 'repos', total: 'durée totale', timer: 'Minuteur', open: 'Ouvrir dans Boxing Timer', store: 'Télécharger sur Google Play',
+          shared: 'Quelqu’un a partagé ce minuteur avec vous.', about: 'Minuteur de rounds et d’intervalles pour la boxe, le MMA, le Muay Thai, le HIIT et le Tabata.',
+          hint: 'Pas encore l’application ? Installez-la puis rouvrez ce lien : le minuteur sera prêt à être enregistré.',
+          android: 'Boxing Timer est disponible sur Android. Ouvrez ce lien sur votre téléphone Android.', privacy: 'Politique de confidentialité' },
+    de: { rest: 'Pause', total: 'Gesamtdauer', timer: 'Timer', open: 'In Boxing Timer öffnen', store: 'Bei Google Play laden',
+          shared: 'Jemand hat diesen Timer mit dir geteilt.', about: 'Runden- und Intervall-Timer für Boxen, MMA, Muay Thai, HIIT und Tabata.',
+          hint: 'Noch keine App? Installiere sie und öffne diesen Link erneut: Der Timer ist dann bereit zum Speichern.',
+          android: 'Boxing Timer gibt es für Android. Öffne diesen Link auf deinem Android-Handy.', privacy: 'Datenschutzerklärung' },
+    ru: { rest: 'отдых', total: 'общая длительность', timer: 'Таймер', open: 'Открыть в Boxing Timer', store: 'Скачать в Google Play',
+          shared: 'С вами поделились этим таймером.', about: 'Таймер раундов и интервалов для бокса, MMA, муай-тай, HIIT и табаты.',
+          hint: 'Ещё нет приложения? Установите его и откройте эту ссылку снова: таймер будет готов к сохранению.',
+          android: 'Boxing Timer доступен для Android. Откройте эту ссылку на телефоне с Android.', privacy: 'Политика конфиденциальности' },
+    tr: { rest: 'dinlenme', total: 'toplam süre', timer: 'Zamanlayıcı', open: 'Boxing Timer’da aç', store: 'Google Play’den indir',
+          shared: 'Biri bu zamanlayıcıyı seninle paylaştı.', about: 'Boks, MMA, Muay Thai, HIIT ve Tabata için raunt ve aralık zamanlayıcısı.',
+          hint: 'Uygulama henüz yok mu? Yükle ve bu bağlantıyı yeniden aç: zamanlayıcı kaydedilmeye hazır olacak.',
+          android: 'Boxing Timer Android için kullanılabilir. Bu bağlantıyı Android telefonunda aç.', privacy: 'Gizlilik politikası' },
+    id: { rest: 'istirahat', total: 'durasi total', timer: 'Timer', open: 'Buka di Boxing Timer', store: 'Unduh di Google Play',
+          shared: 'Seseorang membagikan timer ini kepada Anda.', about: 'Timer ronde dan interval untuk tinju, MMA, Muay Thai, HIIT, dan Tabata.',
+          hint: 'Belum punya aplikasinya? Pasang, lalu buka lagi tautan ini: timer siap disimpan.',
+          android: 'Boxing Timer tersedia untuk Android. Buka tautan ini di ponsel Android Anda.', privacy: 'Kebijakan privasi' }
+  };
+
+  function pickLanguage() {
+    var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i]).slice(0, 2).toLowerCase();
+      if (TEXT[code]) return code;
+    }
+    return 'en';
+  }
+
+  function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
+  function number(value) { return /^-?\d{1,9}$/.test(value || '') ? parseInt(value, 10) : null; }
+  function clock(seconds) {
+    var h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    return h > 0 ? h + ':' + two(m) + ':' + two(s) : m + ':' + two(s);
+  }
+  function $(id) { return document.getElementById(id); }
+
+  var lang = pickLanguage();
+  var t = TEXT[lang];
+  document.documentElement.lang = lang;
+  $('store').textContent = t.store;
+  $('privacy').textContent = t.privacy;
+
+  // Gli stessi parametri e gli stessi limiti che legge l'app.
+  var query = new URLSearchParams(location.search);
+  var rounds = number(query.get('r')), work = number(query.get('w'));
+  var android = /Android/i.test(navigator.userAgent);
+
+  if (rounds === null || work === null) {
+    $('lead').textContent = t.about;
+    $('note').hidden = true;
+    return;
+  }
+
+  rounds = clamp(rounds, 1, 99);
+  work = clamp(work, 5, 3600);
+  var rest = number(query.get('p')); rest = clamp(rest === null ? 0 : rest, 0, 1800);
+  var prepare = number(query.get('g')); prepare = clamp(prepare === null ? 10 : prepare, 0, 60);
+  var name = (query.get('n') || '').replace(/[\u0000-\u001f\u007f]/g, '').trim();
+  name = Array.from(name).slice(0, 30).join('').trim();
+
+  $('name').textContent = name || t.timer;
+  $('summary').textContent = rounds + ' × ' + clock(work) + ' · ' + t.rest + ' ' + clock(rest);
+  $('total').textContent = clock(prepare + work * rounds + rest * (rounds - 1));
+  $('totalLabel').textContent = t.total;
+  $('timer').hidden = false;
+  $('lead').textContent = t.shared;
+  document.title = (name ? name + ' · ' : '') + 'Boxing Timer';
+
+  if (android) {
+    var params = new URLSearchParams({ r: rounds, w: work, p: rest, g: prepare });
+    if (name) params.set('n', name);
+    var open = $('open');
+    open.href = 'intent://t?' + params.toString() + '#Intent;scheme=boxingtimer;package=' + PACKAGE +
+      ';S.browser_fallback_url=' + encodeURIComponent(STORE) + ';end';
+    open.textContent = t.open;
+    open.hidden = false;
+    $('note').textContent = t.hint;
+  } else {
+    $('note').textContent = t.android;
+  }
+})();
+</script>
+<noscript><p style="text-align:center"><a href="https://play.google.com/store/apps/details?id=com.eqsportsapp.boxingtimer" style="color:#F2F3F5">Boxing Timer on Google Play</a></p></noscript>
+</body>
+</html>
